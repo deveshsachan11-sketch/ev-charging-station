@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChargeHub - EV Charging Station Network</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">⚡ ChargeHub</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#stations">Stations</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="admin.html">Admin</a></li>
+                <li id="authLinks">
+                    <a href="login.html">Login</a> | <a href="register.html">Register</a>
+                </li>
+                <li id="userProfile" style="display: none;">
+                    <a href="#" onclick="toggleUserMenu()"><span id="username">User</span> ▼</a>
+                    <div id="userMenu" class="user-menu" style="display: none;">
+                        <a href="#" onclick="goToProfile()">My Profile</a>
+                        <a href="#" onclick="myReservations()">My Reservations</a>
+                        <a href="#" onclick="logout()">Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Welcome to ChargeHub</h1>
+            <p>Find and reserve EV charging stations near you</p>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Enter city or location...">
+                <button onclick="searchStations()">Search</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stations Section -->
+    <section id="stations" class="stations">
+        <div class="container">
+            <h2>Available Charging Stations</h2>
+            <div class="filters">
+                <select id="connectorFilter" onchange="filterStations()">
+                    <option value="">All Connectors</option>
+                    <option value="Type 1">Type 1</option>
+                    <option value="Type 2">Type 2</option>
+                    <option value="CCS">CCS</option>
+                    <option value="Tesla">Tesla Supercharger</option>
+                </select>
+                <select id="statusFilter" onchange="filterStations()">
+                    <option value="">All Status</option>
+                    <option value="Available">Available</option>
+                    <option value="Occupied">Occupied</option>
+                    <option value="Maintenance">Maintenance</option>
+                </select>
+            </div>
+            <div id="stationsList" class="stations-grid"></div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <h2>About ChargeHub</h2>
+            <p>ChargeHub is a leading platform for finding, booking, and managing EV charging stations. We connect electric vehicle owners with thousands of charging locations worldwide, making EV ownership convenient and accessible.</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <h3>5000+</h3>
+                    <p>Charging Stations</p>
+                </div>
+                <div class="stat-item">
+                    <h3>50K+</h3>
+                    <p>Active Users</p>
+                </div>
+                <div class="stat-item">
+                    <h3>24/7</h3>
+                    <p>Support</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2>Contact Us</h2>
+            <form id="contactForm" onsubmit="sendMessage(event)">
+                <input type="text" id="contactName" placeholder="Your Name" required>
+                <input type="email" id="contactEmail" placeholder="Your Email" required>
+                <textarea id="contactMessage" placeholder="Your Message" rows="5" required></textarea>
+                <button type="submit">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 ChargeHub. All rights reserved. | Powering the EV Revolution</p>
+        </div>
+    </footer>
+
+    <!-- Station Detail Modal -->
+    <div id="stationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

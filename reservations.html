@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reservations - EV Charging Stations</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth-style.css">
+    <style>
+        .reservations-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .reservations-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 20px;
+        }
+
+        .reservations-header h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin: 0;
+        }
+
+        .reservation-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .reservations-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .reservation-card {
+            background: white;
+            border-left: 5px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .reservation-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .reservation-card.completed {
+            border-left-color: var(--success-color, #27ae60);
+        }
+
+        .reservation-card.ongoing {
+            border-left-color: var(--warning-color, #f39c12);
+        }
+
+        .reservation-card.cancelled {
+            border-left-color: var(--danger-color, #e74c3c);
+            opacity: 0.8;
+        }
+
+        .reservation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .reservation-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark-color, #2c3e50);
+            margin: 0;
+        }
+
+        .reservation-status {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            background-color: rgba(39, 174, 96, 0.1);
+            color: var(--success-color, #27ae60);
+        }
+
+        .status-ongoing {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: var(--warning-color, #f39c12);
+        }
+
+        .status-pending {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: var(--primary-color);
+        }
+
+        .status-cancelled {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color, #e74c3c);
+        }
+
+        .reservation-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detail-group {
+            background: var(--light-bg, #f8f9fa);
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--text-muted, #7f8c8d);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark-color, #2c3e50);
+        }
+
+        .reservation-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color, #ecf0f1);
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn-cancel {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color, #e74c3c);
+            border: 1px solid var(--danger-color, #e74c3c);
+        }
+
+        .btn-cancel:hover {
+            background-color: var(--danger-color, #e74c3c);
+            color: white;
+        }
+
+        .btn-extend {
+            background-color: var(--primary-color);
+            color: white;
+            border: 1px solid var(--primary-color);
+        }
+
+        .btn-extend:hover {
+            background-color: darken(var(--primary-color), 10%);
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 1.2rem;
+            color: var(--text-muted, #7f8c8d);
+            margin-bottom: 30px;
+        }
+
+        .empty-btn {
+            padding: 12px 30px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .empty-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+        }
+
+        .error-message {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color, #e74c3c);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .reservations-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .reservations-header h1 {
+                font-size: 1.8rem;
+                margin-bottom: 15px;
+            }
+
+            .reservation-details {
+                grid-template-columns: 1fr;
+            }
+
+            .reservation-header {
+                flex-direction: column;
+            }
+
+            .reservation-status {
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">EV Charging Stations</div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="reservations.html" class="nav-link active">Reservations</a>
+                <div id="authLinks" class="auth-links">
+                    <a href="login.html" class="nav-link">Login</a>
+                    <a href="register.html" class="nav-link">Register</a>
+                </div>
+                <div id="userProfile" class="user-profile" style="display: none;">
+                    <button class="user-menu-btn" onclick="toggleUserMenu()">
+                        <span id="usernameBadge">User</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </button>
+                    <div id="userMenu" class="user-menu">
+                        <a href="profile.html" class="menu-item">👤 My Profile</a>
+                        <a href="reservations.html" class="menu-item">📋 My Reservations</a>
+                        <div class="menu-divider"></div>
+                        <button onclick="logout()" class="menu-item logout-btn">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="reservations-container">
+        <div class="reservations-header">
+            <h1>My Reservations</h1>
+            <a href="index.html" class="empty-btn">Book New Station</a>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="reservation-filters">
+            <button class="filter-btn active" onclick="filterReservations('all')">All</button>
+            <button class="filter-btn" onclick="filterReservations('pending')">Pending</button>
+            <button class="filter-btn" onclick="filterReservations('ongoing')">Ongoing</button>
+            <button class="filter-btn" onclick="filterReservations('completed')">Completed</button>
+            <button class="filter-btn" onclick="filterReservations('cancelled')">Cancelled</button>
+        </div>
+
+        <!-- Reservations List -->
+        <div id="reservationsList" class="reservations-list">
+            <div class="loading">Loading your reservations...</div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="auth-script.js"></script>
+    <script>
+        let allReservations = [];
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkUserAuth();
+            loadReservations();
+        });
+
+        function loadReservations() {
+            const token = localStorage.getItem('token');
+            const userId = localStorage.getItem('user_id');
+
+            if (!token || !userId) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            fetch('api/get_reservations.php', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'X-User-ID': userId
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    allReservations = data.reservations || [];
+                    displayReservations(allReservations);
+                } else {
+                    displayError(data.message || 'Failed to load reservations');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                displayError('Error loading reservations');
+            });
+        }
+
+        function displayReservations(reservations) {
+            const container = document.getElementById('reservationsList');
+
+            if (reservations.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <div class="empty-text">No reservations yet</div>
+                        <p style="color: var(--text-muted, #7f8c8d); margin-bottom: 20px;">Start booking a charging station to make your first reservation</p>
+                        <a href="index.html" class="empty-btn">Browse Stations</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = reservations.map(res => `
+                <div class="reservation-card ${res.status}">
+                    <div class="reservation-header">
+                        <h3 class="reservation-title">${escapeHtml(res.station_name)}</h3>
+                        <span class="reservation-status status-${res.status}">${res.status.toUpperCase()}</span>
+                    </div>
+                    <div class="reservation-details">
+                        <div class="detail-group">
+                            <div class="detail-label">Charger Type</div>
+                            <div class="detail-value">${escapeHtml(res.charger_type)}</div>
+                        </div>
+                        <div class="detail-group">
+                            <div class="detail-label">Start Time</div>
+                            <div class="detail-value">${formatDateTime(res.start_time)}</div>
+                        </div>
+                        <div class="detail-group">
+                            <div class="detail-label">End Time</div>
+                            <div class="detail-value">${formatDateTime(res.end_time)}</div>
+                        </div>
+                        <div class="detail-group">
+                            <div class="detail-label">Duration</div>
+                            <div class="detail-value">${res.duration_minutes} mins</div>
+                        </div>
+                        <div class="detail-group">
+                            <div class="detail-label">Cost</div>
+                            <div class="detail-value">₹${parseFloat(res.cost).toFixed(2)}</div>
+                        </div>
+                        <div class="detail-group">
+                            <div class="detail-label">Location</div>
+                            <div class="detail-value">${escapeHtml(res.location)}</div>
+                        </div>
+                    </div>
+                    ${res.status === 'pending' ? `
+                        <div class="reservation-actions">
+                            <button class="action-btn btn-cancel" onclick="cancelReservation(${res.id})">Cancel Reservation</button>
+                        </div>
+                    ` : ''}
+                    ${res.status === 'ongoing' ? `
+                        <div class="reservation-actions">
+                            <button class="action-btn btn-extend" onclick="extendReservation(${res.id})">Extend Time</button>
+                            <button class="action-btn btn-cancel" onclick="cancelReservation(${res.id})">End Charging</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function filterReservations(status) {
+            currentFilter = status;
+
+            // Update button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Filter and display
+            if (status === 'all') {
+                displayReservations(allReservations);
+            } else {
+                const filtered = allReservations.filter(res => res.status === status);
+                displayReservations(filtered);
+            }
+        }
+
+        function cancelReservation(reservationId) {
+            if (!confirm('Are you sure you want to cancel this reservation?')) {
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+            const userId = localStorage.getItem('user_id');
+
+            fetch('api/cancel_reservation.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                    'X-User-ID': userId
+                },
+                body: JSON.stringify({
+                    reservation_id: reservationId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Reservation cancelled successfully');
+                    loadReservations();
+                } else {
+                    alert(data.message || 'Error cancelling reservation');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error cancelling reservation');
+            });
+        }
+
+        function extendReservation(reservationId) {
+            const hours = prompt('Extend for how many hours?', '1');
+            if (hours === null || isNaN(hours) || hours <= 0) return;
+
+            const token = localStorage.getItem('token');
+            const userId = localStorage.getItem('user_id');
+
+            fetch('api/extend_reservation.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                    'X-User-ID': userId
+                },
+                body: JSON.stringify({
+                    reservation_id: reservationId,
+                    hours: parseInt(hours)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Reservation extended successfully');
+                    loadReservations();
+                } else {
+                    alert(data.message || 'Error extending reservation');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error extending reservation');
+            });
+        }
+
+        function displayError(message) {
+            const container = document.getElementById('reservationsList');
+            container.innerHTML = `<div class="error-message">${escapeHtml(message)}</div>`;
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChargeHub - My Profile</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">⚡ ChargeHub</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#stations">Stations</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+                <li id="userProfile">
+                    <a href="#" onclick="toggleUserMenu()"><span id="username">User</span> ▼</a>
+                    <div id="userMenu" class="user-menu" style="display: none;">
+                        <a href="profile.html">My Profile</a>
+                        <a href="reservations.html">My Reservations</a>
+                        <a href="#" onclick="logout()">Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Profile Section -->
+    <section class="profile-section">
+        <div class="container">
+            <h1>My Profile</h1>
+            
+            <div class="profile-container">
+                <!-- Profile Info -->
+                <div class="profile-card">
+                    <h2>Profile Information</h2>
+                    
+                    <div class="info-group">
+                        <label>Full Name:</label>
+                        <span id="profileName">-</span>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Username:</label>
+                        <span id="profileUsername">-</span>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Email:</label>
+                        <span id="profileEmail">-</span>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Phone:</label>
+                        <span id="profilePhone">-</span>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Vehicle Type:</label>
+                        <span id="profileVehicle">-</span>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Member Since:</label>
+                        <span id="profileDate">-</span>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="showEditForm()">Edit Profile</button>
+                </div>
+
+                <!-- Statistics -->
+                <div class="profile-card">
+                    <h2>Statistics</h2>
+                    
+                    <div class="stat-item">
+                        <h3 id="totalReservations">0</h3>
+                        <p>Total Reservations</p>
+                    </div>
+
+                    <div class="stat-item">
+                        <h3 id="completedReservations">0</h3>
+                        <p>Completed Charges</p>
+                    </div>
+
+                    <div class="stat-item">
+                        <h3 id="totalSpent">$0</h3>
+                        <p>Total Spent</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Form Modal -->
+            <div id="editModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeEditForm()">&times;</span>
+                    <h2>Edit Profile</h2>
+                    <form id="editForm" onsubmit="updateProfile(event)">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="editName" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="tel" id="editPhone">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Vehicle Type</label>
+                            <select id="editVehicle">
+                                <option value="">Select Vehicle Type</option>
+                                <option value="Tesla">Tesla</option>
+                                <option value="Nissan Leaf">Nissan Leaf</option>
+                                <option value="Chevy Bolt">Chevy Bolt</option>
+                                <option value="BMW i3">BMW i3</option>
+                                <option value="Audi e-tron">Audi e-tron</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeEditForm()">Cancel</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 ChargeHub. All rights reserved. | Powering the EV Revolution</p>
+        </div>
+    </footer>
+
+    <script src="auth-script.js"></script>
+    <script src="profile-script.js"></script>
+</body>
+</html>
